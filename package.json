@@ -1,0 +1,11 @@
+{
+  "name": "gradepoint",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GradePoint — a minimalist, customizable GPA calculator.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

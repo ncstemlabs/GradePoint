@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>GradePoint — GPA Calculator</title>
+  <meta name="description" content="GradePoint is a clean, customizable GPA calculator. Use your school's grading scale, course credits, and bonus points.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <nav class="topbar-inner" aria-label="Main">
+      <a class="brand" href="#top" aria-label="GradePoint — back to top">
+        <span class="brand-mark" aria-hidden="true">GPA</span>
+        <span class="brand-name">GradePoint</span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="nav-btn" id="nav-settings" aria-controls="settings-panel" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.5" cy="7" r="2.2"/><circle cx="9.5" cy="17" r="2.2"/></svg>
+          <span>Settings</span>
+        </button>
+        <button type="button" class="nav-btn" id="nav-reset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="storage-warning" id="storage-warning" role="alert" hidden>
+    Your browser is blocking local storage. Changes will be lost when you close this page.
+  </div>
+
+  <main id="main" class="page" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <h1 id="page-title">GPA Calculator</h1>
+      <p class="hero-sub">Your grades. Your grading system.</p>
+
+      <div class="result-card">
+        <div class="segmented" role="group" aria-label="GPA shown in the main result">
+          <button type="button" class="seg-btn" data-focus="unweighted" aria-pressed="true">Unweighted</button>
+          <button type="button" class="seg-btn" data-focus="weighted" aria-pressed="false">Weighted</button>
+        </div>
+
+        <div class="gpa-display">
+          <span class="gpa-value" id="gpa-value">—</span>
+          <span class="gpa-scale" id="gpa-scale" hidden></span>
+        </div>
+        <div class="gpa-meter" aria-hidden="true"><span class="gpa-meter-fill" id="gpa-meter-fill"></span></div>
+        <p class="gpa-caption" id="gpa-caption"></p>
+        <p class="sr-only" id="gpa-announcer" role="status" aria-live="polite" aria-atomic="true"></p>
+
+        <dl class="stats">
+          <div class="stat">
+            <dt>Unweighted GPA</dt>
+            <dd><span id="stat-unweighted">—</span><span class="stat-of" id="stat-unweighted-cap"></span></dd>
+          </div>
+          <div class="stat">
+            <dt>Weighted GPA</dt>
+            <dd><span id="stat-weighted">—</span><span class="stat-of" id="stat-weighted-cap"></span></dd>
+          </div>
+          <div class="stat">
+            <dt>Courses</dt>
+            <dd><span id="stat-courses">0</span></dd>
+          </div>
+          <div class="stat">
+            <dt>Credits</dt>
+            <dd><span id="stat-credits">0</span></dd>
+          </div>
+        </dl>
+
+        <p class="hero-note" id="hero-note" hidden>
+          <span id="hero-note-text"></span>
+          <button type="button" class="link-btn" id="hero-note-action" hidden>Review</button>
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="courses-title">
+      <div class="section-head">
+        <h2 id="courses-title">Courses</h2>
+        <div class="section-actions">
+          <button type="button" class="btn btn-secondary" id="export-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="clear-btn">Clear all</button>
+          <button type="button" class="btn btn-primary" id="add-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Add course</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="courses-card" id="courses-card" data-weighting="credits">
+        <div class="course-head" id="course-head" aria-hidden="true">
+          <span>Course</span>
+          <span>Grade</span>
+          <span>Type</span>
+          <span>Credits</span>
+          <span class="col-weight">Weight</span>
+          <span></span>
+        </div>
+        <div class="course-list" id="course-list"></div>
+        <div class="empty-state" id="courses-empty" hidden>
+          <span class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 14v6M14 17h6"/></svg>
+          </span>
+          <p class="empty-title">No courses yet</p>
+          <p class="empty-text">Add a course to start building your GPA.</p>
+          <button type="button" class="btn btn-primary" id="empty-add-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Add course</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section settings-section" aria-labelledby="settings-title">
+      <div class="settings-card" id="settings-card">
+        <button type="button" class="settings-toggle" id="settings-toggle" aria-expanded="false" aria-controls="settings-body">
+          <span class="settings-toggle-left">
+            <span class="settings-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.5" cy="7" r="2.2"/><circle cx="9.5" cy="17" r="2.2"/></svg>
+            </span>
+            <span class="settings-toggle-title" id="settings-title">Settings</span>
+          </span>
+          <span class="settings-toggle-right">
+            <span class="settings-summary" id="settings-summary"></span>
+            <span class="settings-issues" id="settings-issues" hidden></span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </button>
+
+        <div class="settings-body" id="settings-body">
+          <div class="settings-body-inner">
+            <div class="settings-grid" id="settings-panel">
+              <div class="settings-col">
+                <div class="setting-group">
+                  <div class="setting-head">
+                    <h3 class="setting-title">GPA scale</h3>
+                    <p class="setting-hint">Sets the highest weighted GPA you can earn.</p>
+                  </div>
+                  <div class="segmented segmented-full" role="group" aria-label="GPA scale">
+                    <button type="button" class="seg-btn" data-scale="4.0" aria-pressed="true">4.0</button>
+                    <button type="button" class="seg-btn" data-scale="5.0" aria-pressed="false">5.0 weighted</button>
+                    <button type="button" class="seg-btn" data-scale="custom" aria-pressed="false">Custom</button>
+                  </div>
+                  <div class="setting-line">
+                    <label class="setting-line-label" for="max-gpa">Maximum GPA</label>
+                    <input class="input input-compact" id="max-gpa" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="max-gpa-error max-gpa-hint">
+                  </div>
+                  <p class="field-error" id="max-gpa-error" role="alert" hidden></p>
+                  <p class="setting-hint" id="max-gpa-hint"></p>
+                </div>
+
+                <div class="setting-group">
+                  <div class="setting-head">
+                    <h3 class="setting-title">Weighting</h3>
+                    <p class="setting-hint" id="weighting-hint"></p>
+                  </div>
+                  <div class="segmented segmented-full" role="group" aria-label="Weighting method">
+                    <button type="button" class="seg-btn" data-weighting="credits" aria-pressed="true">Credits</button>
+                    <button type="button" class="seg-btn" data-weighting="equal" aria-pressed="false">Equal</button>
+                    <button type="button" class="seg-btn" data-weighting="custom" aria-pressed="false">Custom weights</button>
+                  </div>
+                </div>
+
+                <div class="setting-group">
+                  <div class="setting-head">
+                    <h3 class="setting-title">Course bonuses</h3>
+                    <p class="setting-hint">Extra points added in the weighted GPA. Regular courses get none.</p>
+                  </div>
+                  <div class="bonus-grid">
+                    <div class="bonus-field">
+                      <label class="bonus-label" for="bonus-honors">Honors</label>
+                      <input class="input" id="bonus-honors" data-bonus="honors" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="bonus-honors-error">
+                      <p class="field-error" id="bonus-honors-error" data-bonus-error="honors" hidden></p>
+                    </div>
+                    <div class="bonus-field">
+                      <label class="bonus-label" for="bonus-ap">AP</label>
+                      <input class="input" id="bonus-ap" data-bonus="ap" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="bonus-ap-error">
+                      <p class="field-error" id="bonus-ap-error" data-bonus-error="ap" hidden></p>
+                    </div>
+                    <div class="bonus-field">
+                      <label class="bonus-label" for="bonus-ib">IB</label>
+                      <input class="input" id="bonus-ib" data-bonus="ib" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="bonus-ib-error">
+                      <p class="field-error" id="bonus-ib-error" data-bonus-error="ib" hidden></p>
+                    </div>
+                    <div class="bonus-field">
+                      <label class="bonus-label" for="bonus-custom">Custom</label>
+                      <input class="input" id="bonus-custom" data-bonus="custom" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="7" aria-describedby="bonus-custom-error">
+                      <p class="field-error" id="bonus-custom-error" data-bonus-error="custom" hidden></p>
+                    </div>
+                  </div>
+                  <p class="field-error" id="bonus-note" hidden>Invalid bonuses count as 0 in the weighted GPA.</p>
+                </div>
+              </div>
+
+              <div class="settings-col">
+                <div class="setting-group">
+                  <div class="setting-head">
+                    <h3 class="setting-title">Grade mapping</h3>
+                    <p class="setting-hint">How grades become GPA points. Minimum score sets the cutoff for numeric grades.</p>
+                  </div>
+                  <div class="preset-row">
+                    <span class="preset-label">Presets</span>
+                    <button type="button" class="chip-btn" data-preset="standard" aria-pressed="false">Standard (A+ to F)</button>
+                    <button type="button" class="chip-btn" data-preset="simple" aria-pressed="false">Simple (A to F)</button>
+                    <span class="preset-custom" id="preset-custom" hidden>Custom</span>
+                  </div>
+                  <div class="mapping-table">
+                    <div class="mapping-head" aria-hidden="true">
+                      <span>Grade</span><span>Min %</span><span>GPA points</span><span></span>
+                    </div>
+                    <div class="mapping-list" id="mapping-list"></div>
+                  </div>
+                  <p class="field-error mapping-empty" id="mapping-empty" hidden>Your grade scale has no grades. Add at least one grade.</p>
+                  <div class="mapping-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="add-grade-btn">+ Add grade</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Built for students.</p>
+  </footer>
+
+  <dialog class="modal" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <form method="dialog" class="modal-inner">
+      <h2 class="modal-title" id="confirm-title"></h2>
+      <p class="modal-message" id="confirm-message"></p>
+      <div class="modal-actions">
+        <button type="submit" value="cancel" class="btn btn-quiet" id="confirm-cancel">Cancel</button>
+        <button type="submit" value="confirm" class="btn btn-danger" id="confirm-ok">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" inert>
+    <span class="toast-msg" id="toast-msg"></span>
+    <button type="button" class="toast-action" id="toast-action" hidden>Undo</button>
+  </div>
+</body>
+</html>
