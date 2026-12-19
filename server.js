@@ -11,15 +11,10 @@ const HOST = process.env.HOST || '0.0.0.0';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
-  '.woff2': 'font/woff2',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
-  '.txt': 'text/plain; charset=utf-8',
 };
 
 function send(res, status, body, headers = {}) {
@@ -65,12 +60,11 @@ const server = http.createServer(async (req, res) => {
 
     const ext = extname(filePath).toLowerCase();
     const type = MIME[ext] || 'application/octet-stream';
-    const cache = ext === '.woff2' ? 'public, max-age=31536000, immutable' : 'no-cache';
     const body = req.method === 'HEAD' ? null : await readFile(filePath);
     res.writeHead(200, {
       'Content-Type': type,
       'Content-Length': info.size,
-      'Cache-Control': cache,
+      'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff',
     });
     res.end(body);

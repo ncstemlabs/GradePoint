@@ -2,7 +2,7 @@
 
 A minimalist, customizable GPA calculator. Your grades. Your grading system.
 
-GradePoint is a single-page app with no dependencies, no build step, and no backend. It runs in any modern browser and stores all data in `localStorage`.
+GradePoint is a single-page app with no dependencies, no build step, and no backend. It runs in any modern browser and stores all data in `localStorage`. The look uses Apple's system font (SF Pro on Apple devices) and the styles live inside `index.html`, so the page always renders styled.
 
 ## Run
 
@@ -28,13 +28,12 @@ npm test         # runs the logic, storage, and CSV tests with node --test
 ## Project layout
 
 ```
-index.html            Page structure
-styles.css            Styles (responsive, reduced-motion aware)
+index.html            Page structure and styles (responsive, reduced-motion aware)
 js/gpa.js             Pure calculation and validation logic
 js/store.js           Browser storage: load, save, repair
 js/csv.js             CSV generation
 js/app.js             DOM rendering and events
 server.js             Zero-dependency static server
-assets/               Favicon and the bundled Inter font (SIL OFL)
+assets/favicon.svg    Favicon
 tests/                node:test suites for logic, storage, and CSV
 ```
