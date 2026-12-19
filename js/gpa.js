@@ -27,10 +27,10 @@ export const LIMITS = {
   labelMax: 16,
 };
 
-export const DEFAULT_SCALE = '5.0';
-export const DEFAULT_MAX_GPA = '5';
-export const DEFAULT_WEIGHTING = 'credits';
-export const DEFAULT_FOCUS = 'unweighted';
+const DEFAULT_SCALE = '5.0';
+const DEFAULT_MAX_GPA = '5';
+const DEFAULT_WEIGHTING = 'credits';
+const DEFAULT_FOCUS = 'unweighted';
 export const DEFAULT_BONUSES = Object.freeze({
   honors: '0.5',
   ap: '1',
@@ -38,7 +38,7 @@ export const DEFAULT_BONUSES = Object.freeze({
   custom: '0.5',
 });
 
-export const STANDARD_MAPPING = Object.freeze([
+const STANDARD_MAPPING = Object.freeze([
   { id: 'a+', label: 'A+', min: '97', points: '4.0' },
   { id: 'a', label: 'A', min: '93', points: '4.0' },
   { id: 'a-', label: 'A-', min: '90', points: '3.7' },
@@ -54,7 +54,7 @@ export const STANDARD_MAPPING = Object.freeze([
   { id: 'f', label: 'F', min: '0', points: '0.0' },
 ]);
 
-export const SIMPLE_MAPPING = Object.freeze([
+const SIMPLE_MAPPING = Object.freeze([
   { id: 'a', label: 'A', min: '90', points: '4.0' },
   { id: 'b', label: 'B', min: '80', points: '3.0' },
   { id: 'c', label: 'C', min: '70', points: '2.0' },
@@ -351,7 +351,7 @@ export function findNumericBand(bands, score) {
 }
 
 /** Bonus points for one course type. Invalid bonuses fall back to 0. */
-export function bonusForType(type, bonuses) {
+function bonusForType(type, bonuses) {
   if (type === 'regular') return { value: 0, valid: true, error: '' };
   const raw = bonuses && typeof bonuses === 'object' ? bonuses[type] : '';
   const parsed = parseNumber(raw);
@@ -394,7 +394,7 @@ function mappingMatchesPreset(mapping, presetRows) {
 }
 
 /** Evaluate one course against the current scale, bonuses, and weighting. */
-export function evaluateCourse(course, context) {
+function evaluateCourse(course, context) {
   const safe = course && typeof course === 'object' ? course : {};
   const mode = safe.gradeMode === 'numeric' ? 'numeric' : 'letter';
   const type = TYPE_ORDER.includes(safe.type) ? safe.type : 'regular';
@@ -432,7 +432,7 @@ export function evaluateCourse(course, context) {
     if (typeof safe.letterId !== 'string' || safe.letterId === '') {
       gradeHint = 'Choose a grade to count this course.';
     } else if (!row) {
-      gradeError = 'This grade is not in your scale. Pick another.';
+      gradeError = 'This grade is not in your scale anymore. Pick another grade, or add it in Settings.';
     } else if (!row.usableForLetters) {
       gradeError = 'This grade has an error in Settings.';
     } else {
@@ -563,13 +563,12 @@ export function evaluate(state) {
   let unweightedSum = 0;
   let weightedSum = 0;
   let totalCredits = 0;
-  let weightedReady = Number.isFinite(maxGPA);
+  const weightedReady = Number.isFinite(maxGPA);
   for (const course of counted) {
     totalWeight += course.gpaWeight;
     unweightedSum += course.points * course.gpaWeight;
     totalCredits += course.credits;
-    if (Number.isFinite(course.weightedPoints)) weightedSum += course.weightedPoints * course.gpaWeight;
-    else weightedReady = false;
+    if (weightedReady) weightedSum += course.weightedPoints * course.gpaWeight;
   }
 
   const canAverage = counted.length > 0 && Number.isFinite(totalWeight) && totalWeight > 0;

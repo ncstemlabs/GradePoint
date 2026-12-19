@@ -2,13 +2,14 @@
 
 A minimalist, customizable GPA calculator. Your grades. Your grading system.
 
-GradePoint is a single-page app with no dependencies, no build step, and no backend. It runs in any modern browser and stores all data in `localStorage`. The look uses Apple's system font (SF Pro on Apple devices) and the styles live inside `index.html`, so the page always renders styled.
+GradePoint is a single-page app with no dependencies, no build step, and no backend. It stores all data in `localStorage`. The whole app (markup, styles, and script) lives in `index.html`, so it looks right and works when opened directly, served alone, or hosted on any static site. The look uses Apple's system font (SF Pro on Apple devices).
 
 ## Run
 
 ```bash
 npm start        # serves the app on http://localhost:3000 (PORT to override)
-npm test         # runs the logic, storage, and CSV tests with node --test
+npm test         # runs the logic, storage, CSV, and bundle tests with node --test
+node build.js    # refreshes the inline script in index.html after editing js/
 ```
 
 ## Features
@@ -28,12 +29,13 @@ npm test         # runs the logic, storage, and CSV tests with node --test
 ## Project layout
 
 ```
-index.html            Page structure and styles (responsive, reduced-motion aware)
-js/gpa.js             Pure calculation and validation logic
-js/store.js           Browser storage: load, save, repair
-js/csv.js             CSV generation
-js/app.js             DOM rendering and events
+index.html            The whole app: markup, styles, and the inlined script
+js/gpa.js             Pure calculation and validation logic (source)
+js/store.js           Browser storage: load, save, repair (source)
+js/csv.js             CSV generation (source)
+js/app.js             DOM rendering and events (source)
+build.js              Inlines js/ into index.html so the page stays self-contained
 server.js             Zero-dependency static server
 assets/favicon.svg    Favicon
-tests/                node:test suites for logic, storage, and CSV
+tests/                node:test suites for logic, storage, CSV, and the bundle
 ```
